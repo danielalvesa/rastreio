@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Rastreio de Pedido</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f6fa;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+    }
+    .container {
+        width: 100%;
+        max-width: 480px;
+        background: #fff;
+        margin-top: 40px;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; }
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+    button {
+        margin-top: 12px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        font-size: 16px;
+        background: #007bff;
+        color: #fff;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+    .resultado {
+        margin-top: 25px;
+        padding: 15px;
+        background: #f1f2f6;
+        border-radius: 8px;
+        font-size: 16px;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Rastreio de Pedido</h2>
+
+    <input type="text" id="pedido" placeholder="Digite o número do pedido">
+    <button onclick="rastrear()">Rastrear Pedido</button>
+
+    <div class="resultado" id="resultado"></div>
+</div>
+
+<script>
+    async function rastrear() {
+        const num = document.getElementById("pedido").value.trim();
+        const res = document.getElementById("resultado");
+
+        const url = "https://opensheet.elk.sh/15oAy66-KaYhUGdNm7IT_Y442s8Qxd7w3MOv0Izz99X8/1";
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            const pedido = data.find(p => p.codigo == num);
+
+            if (pedido) {
+                res.innerHTML = `
+                    <strong>Status:</strong> ${pedido.status}<br>
+                    <strong>Motoboy:</strong> ${pedido.motoboy}<br>
+                    <strong>Última atualização:</strong> ${pedido.hora}<br>
+                    <strong>Observações:</strong> ${pedido.obs}
+                `;
+            } else {
+                res.innerHTML = "❌ Pedido não encontrado.";
+            }
+        } catch (error) {
+            res.innerHTML = "Erro ao conectar com a planilha.";
+        }
+
+        res.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
